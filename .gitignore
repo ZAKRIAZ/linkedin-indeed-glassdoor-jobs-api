@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Virtual environments and secrets
+.venv/
+venv/
+.env
+
+# Output of the CLI examples in the README (keep scraped data out of git)
+jobs.json
+jobs.csv
+jobs.jsonl

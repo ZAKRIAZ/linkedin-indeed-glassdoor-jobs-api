@@ -1,0 +1,15 @@
+{
+  "name": "linkedin-indeed-glassdoor-jobs-api",
+  "description": "Job scraper API for LinkedIn, Indeed and Glassdoor: a hosted JobSpy-based job board scraper on Apify, one deduplicated JSON row per job. Python client + CLI.",
+  "homepage": "https://apify.com/flash_scraper/multi-jobboard-scraper",
+  "topics": [
+    "job-scraper",
+    "jobs-api",
+    "job-board-scraper",
+    "linkedin-jobs",
+    "indeed-scraper",
+    "glassdoor-scraper",
+    "jobspy",
+    "apify"
+  ]
+}

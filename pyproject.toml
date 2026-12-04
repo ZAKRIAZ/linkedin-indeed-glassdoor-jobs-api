@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linkedin-indeed-glassdoor-jobs-api"
+version = "0.1.0"
+description = "Job scraper API client: LinkedIn, Indeed and Glassdoor jobs through the Job Board Scraper actor on Apify (your own Apify token)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+keywords = ["job scraper api", "job board scraper", "linkedin jobs", "indeed", "glassdoor", "jobspy", "apify"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Internet :: WWW/HTTP",
+]
+
+[project.scripts]
+job-scraper-api = "job_scraper_api.cli:main"
+
+[project.urls]
+"Actor on Apify" = "https://apify.com/flash_scraper/multi-jobboard-scraper"
+"Pricing" = "https://apify.com/flash_scraper/multi-jobboard-scraper/pricing"
+
+[tool.setuptools]
+packages = ["job_scraper_api"]
