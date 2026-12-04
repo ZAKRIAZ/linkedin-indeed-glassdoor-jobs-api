@@ -14,9 +14,9 @@ from tests.helpers import StubApify, example_rows
 RUN_SYNC = "POST /v2/actors/flash_scraper~multi-jobboard-scraper/run-sync-get-dataset-items"
 
 
-def run_cli(*argv, env=None):
+def run_cli(*argv, env=None, out=None):
     """Run the CLI in-process; returns (exit code, stdout, stderr)."""
-    out, err = io.StringIO(), io.StringIO()
+    out, err = out or io.StringIO(), io.StringIO()
     environment = {"no_proxy": "*", "NO_PROXY": "*"}
     environment.update(env or {})
     with mock.patch.dict(os.environ, environment, clear=True), \
@@ -25,7 +25,14 @@ def run_cli(*argv, env=None):
             code = cli.main(list(argv))
         except SystemExit as exc:  # argparse exits on --help, --version and usage errors
             code = exc.code
-    return code, out.getvalue(), err.getvalue()
+    return code, out.getvalue() if isinstance(out, io.StringIO) else None, err.getvalue()
+
+
+def windows_stdout():
+    """A stdout like a redirected one on Windows with Python 3.14 or older: the cp1252 code page, and
+    text mode, which turns every "\n" into "\r\n"."""
+    raw = io.BytesIO()
+    return raw, io.TextIOWrapper(raw, encoding="cp1252", newline="\r\n")
 
 
 class ParserTests(unittest.TestCase):
@@ -196,6 +203,57 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out), [])
         self.assertIn("0 rows", err)
+
+
+class WindowsStdoutTests(unittest.TestCase):
+    """Rows written to a cp1252, text-mode stdout: no crash, valid UTF-8, one line ending per row."""
+
+    def rows(self):
+        rows = example_rows()  # each example row with a salary has "–" in salary_text
+        rows[0] = dict(rows[0], title="Barista ☕ – Café Crème")  # an emoji cp1252 cannot encode
+        return rows
+
+    def test_json_rows_are_utf8(self):
+        rows = self.rows()
+        raw, stdout = windows_stdout()
+        with StubApify({RUN_SYNC: (201, rows)}) as stub, mock.patch.object(client, "API_BASE", stub.base):
+            code, _, err = run_cli("barista", env={"APIFY_TOKEN": "t"}, out=stdout)
+        stdout.flush()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(json.loads(raw.getvalue().decode("utf-8")), rows)
+
+    def test_csv_rows_are_utf8_with_one_line_break_each(self):
+        rows = self.rows()
+        raw, stdout = windows_stdout()
+        with StubApify({RUN_SYNC: (201, rows)}) as stub, mock.patch.object(client, "API_BASE", stub.base):
+            code, _, err = run_cli("barista", "--format", "csv", env={"APIFY_TOKEN": "t"}, out=stdout)
+        stdout.flush()
+        self.assertEqual(code, 0, err)
+        table = list(csv.reader(io.StringIO(raw.getvalue().decode("utf-8"), newline="")))
+        self.assertEqual(len(table), len(rows) + 1)  # "\r\r\n" row ends would read as blank rows
+        self.assertEqual(table[1][table[0].index("title")], "Barista ☕ – Café Crème")
+
+    def test_csv_bytes_on_a_windows_stdout(self):
+        raw, stdout = windows_stdout()
+        cli.prefer_utf8(stdout)
+        cli.write_rows([{"title": "Barista ☕", "salary_text": "$1–$2"}], "csv", stdout)
+        stdout.flush()
+        self.assertEqual(raw.getvalue(), "title,salary_text\r\nBarista ☕,$1–$2\r\n".encode("utf-8"))
+
+    def test_dry_run_preview_is_utf8(self):
+        raw, stdout = windows_stdout()
+        code, _, err = run_cli("barista ☕", "-l", "Zürich", "--dry-run", out=stdout)
+        stdout.flush()
+        self.assertEqual(code, 0, err)
+        preview = json.loads(raw.getvalue().decode("utf-8"))
+        self.assertEqual(preview["input"], {"searchTerm": "barista ☕", "location": "Zürich"})
+
+    def test_csv_file_rows_end_with_a_single_newline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp, "jobs.csv")
+            with open(path, "w", encoding="utf-8", newline="") as handle:
+                cli.write_rows([{"a": "x"}, {"a": "y"}], "csv", handle)
+            self.assertEqual(path.read_bytes(), b"a\nx\ny\n")
 
 
 if __name__ == "__main__":

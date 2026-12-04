@@ -184,6 +184,22 @@ def _csv_cell(value: Any) -> str:
     return str(value)
 
 
+def prefer_utf8(stream: TextIO) -> None:
+    """Switch a real text stream (stdout) to UTF-8 before rows are written to it.
+
+    Rows carry characters such as the "–" of a salary range in salary_text, and on Windows (Python
+    3.14 or older) a redirected stdout defaults to a legacy code page such as cp1252: accented text
+    and dashes would then not be valid UTF-8, and an emoji would crash the CLI after the run was billed.
+    """
+    reconfigure = getattr(stream, "reconfigure", None)
+    encoding = (getattr(stream, "encoding", None) or "").lower().replace("-", "").replace("_", "")
+    if reconfigure is not None and encoding != "utf8":
+        try:
+            reconfigure(encoding="utf-8")
+        except (ValueError, OSError):  # pragma: no cover - a stream that cannot switch keeps its own
+            pass
+
+
 def write_rows(rows: List[Dict[str, Any]], fmt: str, stream: TextIO) -> None:
     if fmt == "json":
         json.dump(rows, stream, ensure_ascii=False, indent=2)
@@ -195,7 +211,9 @@ def write_rows(rows: List[Dict[str, Any]], fmt: str, stream: TextIO) -> None:
         columns: List[str] = []
         for row in rows:
             columns.extend(key for key in row if key not in columns)
-        writer = csv.writer(stream)
+        # "\n" row ends: a file opened with newline="" keeps them as they are, and a text-mode stdout
+        # turns them into the platform's line ending (the csv default "\r\n" became "\r\r\n" there).
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(columns)
         for row in rows:
             writer.writerow([_csv_cell(row.get(column)) for column in columns])
@@ -223,6 +241,7 @@ def _dry_run(client: JobsClient, args: argparse.Namespace, run_input: Dict[str, 
             "headers": {"Authorization": f"Bearer ${TOKEN_ENV}", "Content-Type": "application/json"},
             "input": run_input,
         }
+        prefer_utf8(sys.stdout)
         json.dump(preview, sys.stdout, ensure_ascii=False, indent=2)
         sys.stdout.write("\n")
         return 0
@@ -234,6 +253,7 @@ def _emit(rows: List[Dict[str, Any]], args: argparse.Namespace) -> None:
         with open(args.output, "w", encoding="utf-8", newline="") as handle:
             write_rows(rows, args.format, handle)
     else:
+        prefer_utf8(sys.stdout)
         write_rows(rows, args.format, sys.stdout)
 
 
