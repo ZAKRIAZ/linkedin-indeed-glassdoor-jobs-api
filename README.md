@@ -237,6 +237,11 @@ Up to 500 per board per search (`maxResults`), and up to 5 search terms and 10 l
 - Apify API: <https://docs.apify.com/api/v2>
 - JobSpy (the open-source library used for LinkedIn, Indeed and Glassdoor): <https://github.com/speedyapply/JobSpy>
 
+## Guides
+
+- [LinkedIn, Indeed and Glassdoor Jobs in One CSV or API](https://zakriaz.github.io/flash-scrape-blog/linkedin-indeed-glassdoor-jobs-one-csv/): one deduplicated table of LinkedIn, Indeed and Glassdoor jobs, by CSV, API or MCP.
+- [Best Job Scraping APIs on Apify in 2026, Compared](https://zakriaz.github.io/flash-scrape-blog/best-job-scraping-apis-apify-2026/): a dated comparison of job scraping APIs on the Apify Store.
+
 ## License and disclaimer
 
 The code in this repository is MIT-licensed ([LICENSE](LICENSE)). The sample rows in `examples/` are public job postings, included only to show the output format; the license does not cover them. LinkedIn, Indeed and Glassdoor are trademarks of their owners, and this project is not affiliated with or endorsed by them or by the JobSpy project. You are responsible for using the data in line with the laws and site terms that apply to you.
