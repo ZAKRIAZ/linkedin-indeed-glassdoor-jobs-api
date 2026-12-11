@@ -328,8 +328,7 @@ class JobsClient:
         """Start a run, wait for it, then read its rows. Returns ``(run, rows)``.
 
         No 300 s limit here: ``timeout_secs`` defaults to the actor's own run timeout. Check
-        ``run["status"]`` and ``run["statusMessage"]``: the status message names any board that
-        was blocked or cut short.
+        ``run["status"]`` and ``run["statusMessage"]``.
         """
         started = self.start(
             run_input,

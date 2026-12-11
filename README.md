@@ -45,7 +45,7 @@ curl -X POST "https://api.apify.com/v2/actors/flash_scraper~multi-jobboard-scrap
   -d '{"searchTerm": "data analyst", "location": "Austin, TX", "maxResults": 5}'
 ```
 
-Apify holds this request open for at most 300 seconds and answers HTTP 408 after that, so keep `timeout=280`, as the actor's README recommends: the run then stops waiting on a slow board in time, delivers what the boards returned by then and names any board it cut short in its status message. For bigger searches, start the run and poll it instead (`--async` below). Endpoint reference: [Run Actor synchronously and get dataset items](https://docs.apify.com/api/v2/actor-run-sync-get-dataset-items-post).
+Apify holds this request open for at most 300 seconds and answers HTTP 408 after that, so keep `timeout=280`, as the actor's README recommends: the run then stops waiting on a slow board in time and delivers what the boards returned by then. For bigger searches, start the run and poll it instead (`--async` below). Endpoint reference: [Run Actor synchronously and get dataset items](https://docs.apify.com/api/v2/actor-run-sync-get-dataset-items-post).
 
 ## The client and CLI in this repo
 
@@ -119,7 +119,7 @@ Board status as stated in the actor's README on 2026-12-04:
 
 | Boards | How to turn them on | Notes |
 |---|---|---|
-| LinkedIn, Indeed, Glassdoor | default | Read logged out through JobSpy. Glassdoor blocks some runs entirely (HTTP 403, upstream); the run status then names it and that board bills nothing. |
+| LinkedIn, Indeed, Glassdoor | default | Read logged out through JobSpy. Glassdoor blocks some runs entirely (HTTP 403, upstream); that board then bills nothing. |
 | Remotive, Jobicy, Himalayas, HN "Who is hiring?", Remote OK, We Work Remotely, Working Nomads | add them to `sites`, or set `isRemote: true` and leave `sites` out | Remote jobs only. See the licensing notes under [Limits](#limits). |
 | DevITjobs US, DevITjobs UK | `devitjobs_us`, `devitjobs_uk` in `sites` | Tech jobs; DevITjobs US carries a salary on nearly every row. |
 | Naukri (India), BDJobs (Bangladesh) | `naukri`, `bdjobs` in `sites` | Searched only for a place in that country; any other location bills nothing on that board. |
@@ -187,7 +187,7 @@ Each run also has an Actor start event of $0.00005 (one per GB of memory; the de
 ## Limits
 
 - **Public listings only.** The actor never logs in and never applies to jobs, so nothing behind a login wall is reachable. It is not an archive: every run reads the boards' current listings.
-- **Glassdoor is intermittent.** It blocks some runs entirely (HTTP 403, upstream) and comes back on its own; the run's status message names it, and the missing board bills nothing.
+- **Glassdoor is intermittent.** It blocks some runs entirely (HTTP 403, upstream) and comes back on its own; the missing board bills nothing.
 - **Blocked or closed boards:** Google Jobs, ZipRecruiter and Bayt are blocked at the source, and The Muse closed its public API in November 2026.
 - **Empty cells are normal.** Boards publish different fields, so many columns are `null` on some boards (company size and revenue come mostly from Indeed and Glassdoor; LinkedIn rows carry a salary less often than Glassdoor rows).
 - **Deduplication matches title plus a normalized company name.** When two boards name the employer differently, the same posting stays two rows and bills twice: in both of our 2026-12-04 test runs one posting came back as "State of Texas" on Indeed and "Texas Workforce Commission" on Glassdoor. Within one board, two rows merge only when they are the same listing.
@@ -227,7 +227,7 @@ Up to 500 per board per search (`maxResults`), and up to 5 search terms and 10 l
 
 - **Other languages and no-code tools:** the actor's [API tab](https://apify.com/flash_scraper/multi-jobboard-scraper/api) has ready-made code, and n8n, Make and Zapier run it through their Apify integrations; the input is the same JSON.
 - **AI agents (MCP):** point an MCP client at `https://mcp.apify.com?tools=flash_scraper/multi-jobboard-scraper` and the actor appears as a tool that takes this input.
-- **Per-run diagnostics:** every run writes a `RUN_SUMMARY` record (rows per board, and why a board returned nothing) to its key-value store; `JobsClient.run_summary(run)` reads it.
+- **Per-run diagnostics:** a run that ends normally with rows writes a `RUN_SUMMARY` record (rows per board, and why a board returned nothing) to its key-value store; `JobsClient.run_summary(run)` reads it.
 
 ## Links
 
