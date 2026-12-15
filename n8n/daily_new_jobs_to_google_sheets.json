@@ -1,0 +1,358 @@
+{
+  "name": "Track new LinkedIn, Indeed and Glassdoor jobs daily with Apify and Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily new jobs from LinkedIn, Indeed and Glassdoor\n\nFor job seekers and recruiters following one search.\n\n### How it works\n1. Daily at 08:00, **Set job search settings** supplies your search.\n2. **Get new jobs from Apify** runs the [Job Board Scraper](https://apify.com/flash_scraper/multi-jobboard-scraper) Actor. It merges a role listed on several boards into one row; `onlyNewJobs` drops jobs this search already delivered, before billing.\n3. **Map job fields to columns** builds 12 columns: Job URL, Title, Company, Location, Board, Listed on, Posted, Salary, Job type, Remote, Description excerpt, Delivered on.\n4. **Add or update jobs in Google Sheets** keeps one row per Job URL.\n\n### Setup\n1. Apify: create a personal API token (Settings > API & Integrations). In n8n, give the Apify node a Header Auth credential: name `Authorization`, value `Bearer <your token>`.\n2. Google Sheets: put the 12 column names in row 1 of a `Jobs` tab. Connect your account in the Sheets node, pick the spreadsheet. That clears the node: set Sheet `Jobs`, Map Automatically, Column to match on `Job URL`, Options > Cell Format `Let n8n format`.\n3. In **Set job search settings**: `searchTerm`, `location` (US: City, ST), `sites`, `maxResults` (per board, 1-20) and `hoursOld` (max posting age in hours). Other Actor options go in the Apify JSON body.\n4. Click **Execute workflow** (a real, billed run), check the sheet and publish.\n\n### Cost and limits\n$0.005 per delivered job on Apify's Free and Starter plans (less on higher plans) plus $0.00005 per run (2026-12-01). Defaults: at most 60 jobs ($0.30) a run; a quiet day costs $0.00005. Editing searchTerm or location (even letter case), sites or hoursOld starts a new memory: the next run bills every job it finds. Runs read the top `maxResults` per board. A blocked board (sometimes Glassdoor) delivers and bills nothing.",
+        "height": 1000,
+        "width": 600
+      },
+      "id": "634466df-5786-5090-a5a7-09fc70809183",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Find today's new postings\nEdit your search in **Set job search settings**. Apify searches three boards and returns only jobs this search has not delivered before. The run is capped at 4 minutes to fit the 5-minute limit of Apify's sync API.",
+        "height": 420,
+        "width": 760,
+        "color": 7
+      },
+      "id": "5d8d3eb8-0138-5e63-9bbe-bce64617dbb3",
+      "name": "Section 1 search",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Keep one row per job in Google Sheets\nEach job becomes a row with 12 columns. A new Job URL is appended; a URL already in the sheet is updated in place, and columns you add to the right of these 12 are left alone.",
+        "height": 420,
+        "width": 560,
+        "color": 7
+      },
+      "id": "07994acb-edaa-5bbb-8b52-607c8ad3c4ef",
+      "name": "Section 2 sheet",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## If the Apify call fails\nThe workflow stops here with Apify's message. Jobs a run already delivered stay billed and remembered, so later runs skip them, even if they never reached the sheet. Export them soon from that run's dataset in Apify Console. Keep Retry On Fail off on the Apify node: each retry starts a new run.",
+        "height": 440,
+        "width": 480,
+        "color": 3
+      },
+      "id": "98eb5406-7421-53ea-89a0-0aeafc403434",
+      "name": "Warning Apify call fails",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        640,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "0751f287-1cee-5c19-920c-69cc13658da9",
+      "name": "Run every day at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -20,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0e098506-a287-533f-9438-7938c06616da",
+              "name": "searchTerm",
+              "value": "data analyst",
+              "type": "string"
+            },
+            {
+              "id": "def10c3e-7a1e-53f4-b552-2aabad08b9a7",
+              "name": "location",
+              "value": "Austin, TX",
+              "type": "string"
+            },
+            {
+              "id": "75b69652-37b1-58b4-8ff5-2563bf51c142",
+              "name": "sites",
+              "value": "linkedin, indeed, glassdoor",
+              "type": "string"
+            },
+            {
+              "id": "52d72820-3b09-5c6b-b6d5-cf8399dbcdea",
+              "name": "maxResults",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "06945ebd-6150-5a67-b054-b78c247b70ff",
+              "name": "hoursOld",
+              "value": 24,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b6d04d30-5f44-56f6-a16f-9ce541522bcf",
+      "name": "Set job search settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/flash_scraper~multi-jobboard-scraper/run-sync-get-dataset-items?timeout=240",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"searchTerm\": {{ JSON.stringify(String($json.searchTerm || '').trim()) }},\n  \"location\": {{ JSON.stringify(String($json.location || '').trim()) }},\n  \"sites\": {{ JSON.stringify(String($json.sites || '').toLowerCase().match(/[a-z]+/g) || ['linkedin', 'indeed', 'glassdoor']) }},\n  \"maxResults\": {{ Math.min(Math.max(Math.round(Number($json.maxResults) || 20), 1), 20) }},\n  \"hoursOld\": {{ Math.max(Math.round(Number($json.hoursOld) || 24), 1) }},\n  \"onlyNewJobs\": true\n}",
+        "options": {
+          "timeout": 330000
+        }
+      },
+      "id": "33b13e98-e5e2-56a0-b891-7644233ce487",
+      "name": "Get new jobs from Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        40
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b422b311-703b-5227-aa7d-502d87dc7f51",
+              "name": "Job URL",
+              "value": "={{ $json.job_url }}",
+              "type": "string"
+            },
+            {
+              "id": "51a75555-7b86-5d3f-a72c-0b72726faf4f",
+              "name": "Title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "9b05e9b4-2ca4-57e7-8713-f3103469a9db",
+              "name": "Company",
+              "value": "={{ $json.company }}",
+              "type": "string"
+            },
+            {
+              "id": "47499978-7029-5907-a796-4f15168f8ad3",
+              "name": "Location",
+              "value": "={{ $json.location }}",
+              "type": "string"
+            },
+            {
+              "id": "72ba707e-362a-5046-8237-46a96da53f9b",
+              "name": "Board",
+              "value": "={{ $json.site }}",
+              "type": "string"
+            },
+            {
+              "id": "7eb8b33f-c42d-525e-8320-f1ad6463dcae",
+              "name": "Listed on",
+              "value": "={{ $json.found_on_sites }}",
+              "type": "string"
+            },
+            {
+              "id": "9a72a5a4-c15a-55c4-a926-ac80b4d8abae",
+              "name": "Posted",
+              "value": "={{ $json.date_posted }}",
+              "type": "string"
+            },
+            {
+              "id": "1dda04d5-55f4-5bee-86f7-abd4dc6d106b",
+              "name": "Salary",
+              "value": "={{ $json.salary_text }}",
+              "type": "string"
+            },
+            {
+              "id": "5397f53a-8d2f-51c1-9af9-53303aeb0c78",
+              "name": "Job type",
+              "value": "={{ $json.job_type }}",
+              "type": "string"
+            },
+            {
+              "id": "164f20b4-c826-58eb-a115-4e210f6096f9",
+              "name": "Remote",
+              "value": "={{ $json.is_remote }}",
+              "type": "boolean"
+            },
+            {
+              "id": "58baefaa-3e6b-53c0-8aeb-40c5219f4fe0",
+              "name": "Description excerpt",
+              "value": "={{ String($json.description || '').replace(/\\*{2,}|-{3,}/g, '').replace(/\\s+/g, ' ').trim().slice(0, 300) }}",
+              "type": "string"
+            },
+            {
+              "id": "1bd48391-f9d5-5e83-a426-2c19e9e6ee29",
+              "name": "Delivered on",
+              "value": "={{ $now.toISODate() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "138ec9d7-afcc-5e21-bba5-8d51e9b027e0",
+      "name": "Map job fields to columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Jobs"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Job URL"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "f1b0f99a-d10a-5ff5-a78a-62ed011fa90f",
+      "name": "Add or update jobs in Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1060,
+        40
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "errorMessage": "=The Apify call failed, so no jobs were written: {{ $json.error.message || $json.error }}. Possible causes: a wrong token, no Apify credit, invalid settings, a run stopped at its 4-minute limit (lower maxResults) or a run over 5 minutes. Jobs that an Apify run already delivered are billed and remembered by this search: export them soon from that run's dataset in Apify Console."
+      },
+      "id": "c12491f0-61a9-5e23-8977-f064bbf8553d",
+      "name": "Stop and show how to recover",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        700,
+        540
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Run every day at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Set job search settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set job search settings": {
+      "main": [
+        [
+          {
+            "node": "Get new jobs from Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get new jobs from Apify": {
+      "main": [
+        [
+          {
+            "node": "Map job fields to columns",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and show how to recover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map job fields to columns": {
+      "main": [
+        [
+          {
+            "node": "Add or update jobs in Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

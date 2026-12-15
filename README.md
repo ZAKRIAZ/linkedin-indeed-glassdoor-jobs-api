@@ -225,6 +225,7 @@ Up to 500 per board per search (`maxResults`), and up to 5 search terms and 10 l
 
 ## More ways to call it
 
+- **n8n (no code, on a schedule):** import the ready-made workflow in [`n8n/`](n8n/): it runs the actor and writes new rows to Google Sheets ([setup](n8n/README.md)).
 - **Other languages and no-code tools:** the actor's [API tab](https://apify.com/flash_scraper/multi-jobboard-scraper/api) has ready-made code, and n8n, Make and Zapier run it through their Apify integrations; the input is the same JSON.
 - **AI agents (MCP):** point an MCP client at `https://mcp.apify.com?tools=flash_scraper/multi-jobboard-scraper` and the actor appears as a tool that takes this input.
 - **Per-run diagnostics:** a run that ends normally with rows writes a `RUN_SUMMARY` record (rows per board, and why a board returned nothing) to its key-value store; `JobsClient.run_summary(run)` reads it.
