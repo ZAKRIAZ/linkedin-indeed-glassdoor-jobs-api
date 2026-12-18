@@ -3,9 +3,9 @@
 **A jobs API for LinkedIn, Indeed and Glassdoor: send a job title and a location, get back one deduplicated JSON row per job.** It is a hosted job board scraper and, for those three boards, a ready-made JobSpy API: the open-source [JobSpy](https://github.com/speedyapply/JobSpy) engine runs on Apify for you, so there are no proxies, logins or servers to look after.
 
 > **What this repository is.** A small Python client, a command-line tool and examples for the
-> [Job Board Scraper](https://apify.com/flash_scraper/multi-jobboard-scraper) actor on Apify, which we
+> [Job Scraper API: LinkedIn Jobs, Indeed Jobs, Glassdoor Jobs](https://apify.com/flash_scraper/multi-jobboard-scraper) actor on Apify, which we
 > (Flash Scrape) publish. Every call runs that actor **in your own Apify account, with your own Apify API
-> token**, and **Apify bills that account**: from **$5.00 per 1,000 jobs on the Free plan**
+> token**, and **Apify bills that account**: from **$5.00 per 1,000 jobs on the Free plan** (read 2026-12-18)
 > ([pricing](#pricing)). The code in this repo talks only to the Apify API and keeps no data of its own.
 
 - **One row per job, across boards.** Copies of a job found on LinkedIn, Indeed and Glassdoor in the same search are merged into one row (matched on title and company) and billed once; `found_on_sites` lists every board it came from.
@@ -168,7 +168,7 @@ All 13 rows, with long descriptions shortened and personal details removed ([wha
 
 ## Pricing
 
-Pay per event, charged by Apify to the account whose token starts the run. These are the live prices on 2026-12-04, as the actor's [Pricing tab](https://apify.com/flash_scraper/multi-jobboard-scraper/pricing) shows them per Apify plan; that tab is always authoritative, and the plans themselves are described at [apify.com/pricing](https://apify.com/pricing).
+Pay per event, charged by Apify to the account whose token starts the run. These are the live prices, read 2026-12-18 from the public Apify Store API, as the actor's [Pricing tab](https://apify.com/flash_scraper/multi-jobboard-scraper/pricing) shows them per Apify plan; that tab is always authoritative, and the plans themselves are described at [apify.com/pricing](https://apify.com/pricing).
 
 | Apify plan | Per job delivered | Per 1,000 jobs |
 |---|---|---|
